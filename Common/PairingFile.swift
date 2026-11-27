@@ -126,7 +126,11 @@ public enum PairingFileParser {
         let hasLockdown = missingLockdown.isEmpty
 
         if hasRemoteRP && hasLockdown {
-            throw PairingError.ambiguous("The pairing file contains credentials for both Remote Pairing and Lockdown protocols. Specify a preferred protocol to resolve ambiguity.")
+            // HKA: iloader writes one combined file (both credential sets) under every SideStore file name.
+            // Throwing here made such a file impossible to import: every import path parses without a
+            // preference first, and "Set as Preferred" is only offered for a file that already parsed.
+            // Remote Pairing is the iOS 17+ protocol that works over LocalDevVPN, so prefer it.
+            return .rppairing
         }
 
         if hasRemoteRP {
